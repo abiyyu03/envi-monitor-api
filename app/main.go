@@ -6,18 +6,22 @@ import (
 	"go-projects/envi-monitor/internal/adapter/inbound/rest"
 	"go-projects/envi-monitor/pkg"
 	"go-projects/envi-monitor/pkg/di"
+	"go-projects/envi-monitor/pkg/logger"
 
 	"github.com/gofiber/fiber/v2"
 )
 
 func main() {
+	config.InitEnv()
+	logger.Init()
+
 	var app = fiber.New(fiber.Config{
 		ErrorHandler: errorHandler,
 	})
 
 	container, err := di.Container()
 	if err != nil {
-		panic(err)
+		logger.Fatal("failed to build dependency container", "error", err)
 	}
 
 	err = container.Invoke(func(pkg pkg.Package, restIb rest.Inbound, mqttIb mqtt.Inbound) error {
@@ -32,9 +36,10 @@ func main() {
 		// start subscribers
 		mqttIb.Sensor.SubSensorData()
 
+		logger.Info("http server starting", "addr", ":8080")
 		return app.Listen(":8080")
 	})
 	if err != nil {
-		panic(err)
+		logger.Fatal("server stopped", "error", err)
 	}
 }

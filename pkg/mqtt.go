@@ -3,7 +3,7 @@ package pkg
 import (
 	"fmt"
 	"go-projects/envi-monitor/config"
-	"log"
+	"go-projects/envi-monitor/pkg/logger"
 	"time"
 
 	mqtt "github.com/eclipse/paho.mqtt.golang"
@@ -24,8 +24,11 @@ func InitMQTT(cfg config.MQTTConfig) (mqtt.Client, error) {
 		SetCleanSession(true).
 		SetConnectTimeout(30 * time.Second).
 		SetAutoReconnect(true).
-		SetConnectionLostHandler(func(c mqtt.Client, err error) {
-			log.Printf("MQTT connection lost: %v", err)
+		SetOnConnectHandler(func(_ mqtt.Client) {
+			logger.Info("mqtt connected", "broker", host)
+		}).
+		SetConnectionLostHandler(func(_ mqtt.Client, err error) {
+			logger.Warn("mqtt connection lost", "broker", host, "error", err)
 		})
 
 	client := mqtt.NewClient(mqttOpts)

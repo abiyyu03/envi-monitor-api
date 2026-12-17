@@ -1,7 +1,7 @@
 package config
 
 import (
-	"log"
+	"go-projects/envi-monitor/pkg/logger"
 
 	"github.com/joho/godotenv"
 	"github.com/spf13/viper"
@@ -15,7 +15,7 @@ type Config struct {
 func InitEnv() {
 	err := godotenv.Load(".env")
 	if err != nil {
-		log.Fatalf("Failed to load .env file: %s", err.Error())
+		logger.Fatal("failed to load .env file", "error", err)
 	}
 
 	viper.AutomaticEnv()
