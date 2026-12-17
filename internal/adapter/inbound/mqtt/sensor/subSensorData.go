@@ -10,8 +10,10 @@ import (
 	mqtt "github.com/eclipse/paho.mqtt.golang"
 )
 
+const sensorDataTopic = "sensor/data"
+
 func (s *Subscriber) SubSensorData() {
-	token := s.client.Subscribe("sensor/data", 1, func(_ mqtt.Client, msg mqtt.Message) {
+	err := s.client.Subscribe(sensorDataTopic, 1, func(_ mqtt.Client, msg mqtt.Message) {
 		var payload mqttEntity.SensorPayload
 		if err := json.Unmarshal(msg.Payload(), &payload); err != nil {
 			logger.Warn("invalid sensor payload", "topic", msg.Topic(), "error", err)
@@ -23,9 +25,8 @@ func (s *Subscriber) SubSensorData() {
 			logger.Error("failed to store sensor data", "topic", msg.Topic(), "error", err)
 		}
 	})
-	token.Wait()
-	if token.Error() != nil {
-		logger.Fatal("failed to subscribe", "topic", "sensor/data", "error", token.Error())
+	if err != nil {
+		logger.Fatal("failed to subscribe", "topic", sensorDataTopic, "error", err)
 	}
-	logger.Info("subscribed", "topic", "sensor/data")
+	logger.Info("subscribed", "topic", sensorDataTopic)
 }

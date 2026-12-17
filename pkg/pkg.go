@@ -2,14 +2,12 @@ package pkg
 
 import (
 	"go-projects/envi-monitor/config"
-
-	mqtt "github.com/eclipse/paho.mqtt.golang"
 )
 
 type Package struct {
 	DB    *SQL
 	Cache *Redis
-	MQTT  mqtt.Client
+	MQTT  *MQTT
 }
 
 func NewPackage() (Package, error) {
@@ -31,7 +29,7 @@ func NewPackage() (Package, error) {
 		return Package{}, err
 	}
 
-	mqttClient, err := InitMQTT(mqttCfg)
+	mqttClient, err := NewMQTT(mqttCfg)
 	if err != nil {
 		return Package{}, err
 	}

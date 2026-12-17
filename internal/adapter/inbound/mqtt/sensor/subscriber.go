@@ -3,12 +3,10 @@ package sensor
 import (
 	"go-projects/envi-monitor/internal/service"
 	"go-projects/envi-monitor/pkg"
-
-	mqtt "github.com/eclipse/paho.mqtt.golang"
 )
 
 type Subscriber struct {
-	client  mqtt.Client
+	client  *pkg.MQTT
 	service service.Service
 }
 
