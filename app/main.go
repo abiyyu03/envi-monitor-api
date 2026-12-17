@@ -1,6 +1,7 @@
 package main
 
 import (
+	"go-projects/envi-monitor/config"
 	"go-projects/envi-monitor/internal/adapter/inbound/mqtt"
 	"go-projects/envi-monitor/internal/adapter/inbound/rest"
 	"go-projects/envi-monitor/pkg"
@@ -20,6 +21,12 @@ func main() {
 	}
 
 	err = container.Invoke(func(pkg pkg.Package, restIb rest.Inbound, mqttIb mqtt.Inbound) error {
+		corsCfg, err := config.LoadCORSConfig()
+		if err != nil {
+			return err
+		}
+		app.Use(rest.CORSMiddleware(corsCfg))
+
 		restIb.ApiRoutes(app)
 
 		// start subscribers
