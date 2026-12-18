@@ -1,12 +1,6 @@
 package sensor
 
-import (
-	"errors"
-	"time"
-)
-
-// ErrNoSensorData means the sensor has never sent a valid reading.
-var ErrNoSensorData = errors.New("no sensor data received yet")
+import "time"
 
 // Health status values.
 const (

@@ -2,7 +2,6 @@ package sensor
 
 import (
 	"context"
-	"errors"
 	"go-projects/envi-monitor/internal/adapter/inbound/rest/sensor/entity"
 
 	sensorEntity "go-projects/envi-monitor/internal/service/entity/sensor"
@@ -17,9 +16,6 @@ func (h *Handler) GetSensorData(fctx *fiber.Ctx) error {
 	)
 
 	result, err := h.Service.Sensor.GetSensorData(ctx, sensorEntity.GetSensorDataRequest{})
-	if errors.Is(err, sensorEntity.ErrNoSensorData) {
-		return fiber.NewError(fiber.StatusNotFound, err.Error())
-	}
 	if err != nil {
 		return err
 	}
