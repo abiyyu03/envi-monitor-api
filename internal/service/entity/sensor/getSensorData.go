@@ -27,11 +27,14 @@ const (
 type (
 	GetSensorDataRequest struct{}
 
+	// GetSensorDataResponse is the latest reading with the sensor's health.
+	// A null value means that sensor failed to read in the latest message;
+	// a null UpdatedAt means no reading has arrived yet.
 	GetSensorDataResponse struct {
-		Temperature   float64   `json:"temperature"`
-		Humidity      float64   `json:"humidity"`
-		AirQualityPPM float64   `json:"air_quality_ppm"`
-		UpdatedAt     time.Time `json:"updated_at"`
+		Temperature   *float64   `json:"temperature"`
+		Humidity      *float64   `json:"humidity"`
+		AirQualityPPM *float64   `json:"air_quality_ppm"`
+		UpdatedAt     *time.Time `json:"updated_at"`
 
 		Health
 	}

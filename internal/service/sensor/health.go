@@ -3,6 +3,7 @@ package sensor
 import (
 	"context"
 	"fmt"
+	"math"
 	"time"
 
 	outboundEntity "go-projects/envi-monitor/internal/adapter/outbound/entity"
@@ -22,23 +23,30 @@ const (
 
 const monitorInterval = time.Second
 
-// validateReading returns why the reading is unusable, or "" when it is valid.
-func validateReading(req sensorEntity.StoreSensorDataRequest) string {
-	switch {
-	case req.Temperature == nil:
-		return "temperature reading missing"
-	case req.Humidity == nil:
-		return "humidity reading missing"
-	case req.AirQualityPPM == nil:
-		return "air quality reading missing"
-	case *req.Temperature < minTemperature || *req.Temperature > maxTemperature:
-		return fmt.Sprintf("temperature out of range: %g", *req.Temperature)
-	case *req.Humidity < minHumidity || *req.Humidity > maxHumidity:
-		return fmt.Sprintf("humidity out of range: %g", *req.Humidity)
-	case *req.AirQualityPPM < minAirQuality:
-		return fmt.Sprintf("air quality out of range: %g", *req.AirQualityPPM)
+// sanitizeReading keeps each value that is present and within its range, and
+// returns a fault for each one that is not.
+func sanitizeReading(req sensorEntity.StoreSensorDataRequest) (outboundEntity.Sensor, []string) {
+	var faults []string
+
+	check := func(name string, v *float64, min, max float64) *float64 {
+		switch {
+		case v == nil:
+			faults = append(faults, name+" reading missing")
+			return nil
+		case *v < min || *v > max:
+			faults = append(faults, fmt.Sprintf("%s out of range: %g", name, *v))
+			return nil
+		}
+		return v
 	}
-	return ""
+
+	reading := outboundEntity.Sensor{
+		Temperature:   check("temperature", req.Temperature, minTemperature, maxTemperature),
+		Humidity:      check("humidity", req.Humidity, minHumidity, maxHumidity),
+		AirQualityPPM: check("air quality", req.AirQualityPPM, minAirQuality, math.Inf(1)),
+	}
+
+	return reading, faults
 }
 
 // evaluateHealth turns what the server knows about the device into a status.

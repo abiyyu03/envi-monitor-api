@@ -12,12 +12,14 @@ go run app/main.go
 ```
 ## sensor health
 
-`GET /sensors` returns the last valid reading plus its health:
+`GET /sensors` returns the latest reading plus its health. A value is `null` when that
+sensor failed to read (sent `null` or an impossible value) in the latest message;
+`updated_at` is `null` until the first reading arrives.
 
 | `status`  | `reason`                     | meaning                                                        |
 |-----------|------------------------------|----------------------------------------------------------------|
 | `online`  |                              | data arrived within `SENSOR_OFFLINE_TIMEOUT` and was valid     |
-| `fault`   | e.g. `humidity reading missing` | the device is alive but the sensor sent null or impossible values |
+| `fault`   | e.g. `air quality reading missing` | the device is alive but one or more sensors sent null or impossible values |
 | `offline` | `disconnected`               | the broker published the device's Last Will (connection dropped) |
 | `offline` | `timeout`                    | no data for longer than `SENSOR_OFFLINE_TIMEOUT`               |
 

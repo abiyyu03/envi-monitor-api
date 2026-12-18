@@ -10,34 +10,47 @@ import (
 
 func ptr(f float64) *float64 { return &f }
 
-func TestValidateReading(t *testing.T) {
+func TestSanitizeReading(t *testing.T) {
 	valid := sensorEntity.StoreSensorDataRequest{Temperature: ptr(27.5), Humidity: ptr(60), AirQualityPPM: ptr(400)}
 
 	tests := []struct {
-		name      string
-		edit      func(*sensorEntity.StoreSensorDataRequest)
-		wantFault bool
+		name string
+		edit func(*sensorEntity.StoreSensorDataRequest)
+		// which values should be dropped (temperature, humidity, air quality)
+		wantNil    [3]bool
+		wantFaults int
 	}{
-		{"valid", func(*sensorEntity.StoreSensorDataRequest) {}, false},
+		{"valid", func(*sensorEntity.StoreSensorDataRequest) {}, [3]bool{}, 0},
 		{"zero values are valid", func(r *sensorEntity.StoreSensorDataRequest) {
 			r.Temperature, r.Humidity, r.AirQualityPPM = ptr(0), ptr(0), ptr(0)
-		}, false},
-		{"temperature null", func(r *sensorEntity.StoreSensorDataRequest) { r.Temperature = nil }, true},
-		{"humidity null", func(r *sensorEntity.StoreSensorDataRequest) { r.Humidity = nil }, true},
-		{"air quality null", func(r *sensorEntity.StoreSensorDataRequest) { r.AirQualityPPM = nil }, true},
-		{"temperature too high", func(r *sensorEntity.StoreSensorDataRequest) { r.Temperature = ptr(999) }, true},
-		{"temperature too low", func(r *sensorEntity.StoreSensorDataRequest) { r.Temperature = ptr(-999) }, true},
-		{"humidity above 100", func(r *sensorEntity.StoreSensorDataRequest) { r.Humidity = ptr(101) }, true},
-		{"negative ppm", func(r *sensorEntity.StoreSensorDataRequest) { r.AirQualityPPM = ptr(-1) }, true},
+		}, [3]bool{}, 0},
+		{"air quality null keeps the others", func(r *sensorEntity.StoreSensorDataRequest) { r.AirQualityPPM = nil }, [3]bool{false, false, true}, 1},
+		{"temperature null", func(r *sensorEntity.StoreSensorDataRequest) { r.Temperature = nil }, [3]bool{true, false, false}, 1},
+		{"humidity null", func(r *sensorEntity.StoreSensorDataRequest) { r.Humidity = nil }, [3]bool{false, true, false}, 1},
+		{"temperature too high", func(r *sensorEntity.StoreSensorDataRequest) { r.Temperature = ptr(999) }, [3]bool{true, false, false}, 1},
+		{"temperature too low", func(r *sensorEntity.StoreSensorDataRequest) { r.Temperature = ptr(-999) }, [3]bool{true, false, false}, 1},
+		{"humidity above 100", func(r *sensorEntity.StoreSensorDataRequest) { r.Humidity = ptr(101) }, [3]bool{false, true, false}, 1},
+		{"negative ppm", func(r *sensorEntity.StoreSensorDataRequest) { r.AirQualityPPM = ptr(-1) }, [3]bool{false, false, true}, 1},
+		{"everything missing", func(r *sensorEntity.StoreSensorDataRequest) {
+			r.Temperature, r.Humidity, r.AirQualityPPM = nil, nil, nil
+		}, [3]bool{true, true, true}, 3},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			req := valid
 			tt.edit(&req)
-			fault := validateReading(req)
-			if (fault != "") != tt.wantFault {
-				t.Errorf("validateReading() = %q, want fault: %v", fault, tt.wantFault)
+			got, faults := sanitizeReading(req)
+
+			gotNil := [3]bool{got.Temperature == nil, got.Humidity == nil, got.AirQualityPPM == nil}
+			if gotNil != tt.wantNil {
+				t.Errorf("dropped = %v, want %v", gotNil, tt.wantNil)
+			}
+			if len(faults) != tt.wantFaults {
+				t.Errorf("faults = %q, want %d", faults, tt.wantFaults)
+			}
+			if !gotNil[0] && *got.Temperature != *req.Temperature {
+				t.Errorf("temperature = %v, want %v", *got.Temperature, *req.Temperature)
 			}
 		})
 	}

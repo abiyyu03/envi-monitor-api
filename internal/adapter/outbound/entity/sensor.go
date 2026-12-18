@@ -2,10 +2,11 @@ package entity
 
 import "time"
 
+// Sensor is the latest reading. A nil value means that sensor failed to read.
 type Sensor struct {
-	Temperature   float64   `json:"temperature"`
-	Humidity      float64   `json:"humidity"`
-	AirQualityPPM float64   `json:"air_quality_ppm"`
+	Temperature   *float64  `json:"temperature"`
+	Humidity      *float64  `json:"humidity"`
+	AirQualityPPM *float64  `json:"air_quality_ppm"`
 	UpdatedAt     time.Time `json:"updated_at"`
 }
 
