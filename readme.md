@@ -10,3 +10,24 @@ go mod tidy
 ```
 go run app/main.go
 ```
+## sensor health
+
+`GET /sensors` returns the last valid reading plus its health:
+
+| `status`  | `reason`                     | meaning                                                        |
+|-----------|------------------------------|----------------------------------------------------------------|
+| `online`  |                              | data arrived within `SENSOR_OFFLINE_TIMEOUT` and was valid     |
+| `fault`   | e.g. `humidity reading missing` | the device is alive but the sensor sent null or impossible values |
+| `offline` | `disconnected`               | the broker published the device's Last Will (connection dropped) |
+| `offline` | `timeout`                    | no data for longer than `SENSOR_OFFLINE_TIMEOUT`               |
+
+Status changes are also logged within a second (`sensor is not healthy` / `sensor is online`).
+
+### what the device firmware should do
+
+- Publish readings to `sensor/data`; send `null` for a value the sensor failed to read.
+- Set a Last Will on `sensor/status`, payload `offline`, QoS 1, retained.
+- After every connect, publish `online` to `sensor/status`, QoS 1, retained.
+- Keep the MQTT keep-alive short (e.g. 5–10 s): the broker sends the Last Will about 1.5× keep-alive after the device goes silent.
+
+Without the Last Will, outages are still detected through the timeout, just more slowly.

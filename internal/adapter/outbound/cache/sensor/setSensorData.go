@@ -3,8 +3,6 @@ package sensor
 import (
 	"context"
 	"encoding/json"
-	"time"
-
 	outboundEntity "go-projects/envi-monitor/internal/adapter/outbound/entity"
 )
 
@@ -16,7 +14,7 @@ func (c sensorCache) SetSensorData(ctx context.Context, data outboundEntity.Sens
 		return err
 	}
 
-	_, err = c.pkg.Cache.Client.Set(ctx, sensorKey, val, time.Minute*10).Result()
+	_, err = c.pkg.Cache.Client.Set(ctx, sensorKey, val, 0).Result()
 	return err
 }
 

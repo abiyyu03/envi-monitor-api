@@ -5,6 +5,7 @@ import "go-projects/envi-monitor/pkg"
 type Cache interface {
 	ISetSensorData
 	IGetSensorData
+	ISensorHealth
 }
 
 type sensorCache struct {
