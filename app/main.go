@@ -40,6 +40,6 @@ func main() {
 		return app.Listen(":8080")
 	})
 	if err != nil {
-		logger.Fatal("server stopped", "error", err)
+		logger.Fatal("app exited with error", "error", err)
 	}
 }
