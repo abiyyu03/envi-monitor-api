@@ -16,6 +16,11 @@ go run app/main.go
 sensor failed to read (sent `null` or an impossible value) in the latest message;
 `updated_at` is `null` until the first reading arrives.
 
+`dew_point` (°C) and `absolute_humidity` (g/m³) are computed from temperature and
+humidity, and are `null` when either is. Absolute humidity only moves when water is
+actually added or removed (shower, cooking, open window), not when the room just warms
+up; a surface colder than `dew_point` collects condensation.
+
 | `status`  | `reason`                     | meaning                                                        |
 |-----------|------------------------------|----------------------------------------------------------------|
 | `online`  |                              | data arrived within `SENSOR_OFFLINE_TIMEOUT` and was valid     |

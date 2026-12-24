@@ -26,10 +26,12 @@ func (s service) GetSensorData(ctx context.Context, req sensorEntity.GetSensorDa
 	}
 
 	response = sensorEntity.GetSensorDataResponse{
-		Temperature:   sensorData.Temperature,
-		Humidity:      sensorData.Humidity,
-		AirQualityPPM: sensorData.AirQualityPPM,
-		Health:        health,
+		Temperature:      sensorData.Temperature,
+		Humidity:         sensorData.Humidity,
+		AirQualityPPM:    sensorData.AirQualityPPM,
+		DewPoint:         dewPoint(sensorData.Temperature, sensorData.Humidity),
+		AbsoluteHumidity: absoluteHumidity(sensorData.Temperature, sensorData.Humidity),
+		Health:           health,
 	}
 	if !sensorData.UpdatedAt.IsZero() {
 		response.UpdatedAt = &sensorData.UpdatedAt

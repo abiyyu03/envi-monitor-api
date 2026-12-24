@@ -31,10 +31,14 @@ type (
 	// A null value means that sensor failed to read in the latest message;
 	// a null UpdatedAt means no reading has arrived yet.
 	GetSensorDataResponse struct {
-		Temperature   *float64   `json:"temperature"`
-		Humidity      *float64   `json:"humidity"`
-		AirQualityPPM *float64   `json:"air_quality_ppm"`
-		UpdatedAt     *time.Time `json:"updated_at"`
+		Temperature   *float64 `json:"temperature"`
+		Humidity      *float64 `json:"humidity"`
+		AirQualityPPM *float64 `json:"air_quality_ppm"`
+		// DewPoint (°C) and AbsoluteHumidity (g/m³) are computed from
+		// temperature and humidity; null when either of those is null.
+		DewPoint         *float64   `json:"dew_point"`
+		AbsoluteHumidity *float64   `json:"absolute_humidity"`
+		UpdatedAt        *time.Time `json:"updated_at"`
 
 		Health
 	}
