@@ -14,13 +14,15 @@ type SQL struct {
 	Config config.PostgresConfig
 }
 
-func InitPostgres(cfg config.PostgresConfig) (*gorm.DB, error) {
-	dsn := fmt.Sprintf(
+func postgresDSN(cfg config.PostgresConfig) string {
+	return fmt.Sprintf(
 		"host=%s user=%s password=%s dbname=%s port=%s sslmode=%s TimeZone=%s",
 		cfg.Host, cfg.User, cfg.Password, cfg.DBName, cfg.Port, cfg.SslMode, cfg.TimeZone,
 	)
+}
 
-	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{
+func InitPostgres(cfg config.PostgresConfig) (*gorm.DB, error) {
+	db, err := gorm.Open(postgres.Open(postgresDSN(cfg)), &gorm.Config{
 		SkipDefaultTransaction: true,
 	})
 

@@ -10,6 +10,7 @@ go mod tidy
 ```
 go run app/main.go
 ```
+
 ## sensor health
 
 `GET /sensors` returns the latest reading plus its health. A value is `null` when that
@@ -47,12 +48,6 @@ window, how many messages arrived (`samples`), and any faults. No row means the 
 sent nothing in that window. Only raw values are stored; derived values are computed
 when read.
 
-Create the table before starting the app:
-
-```
-psql -f migration/000001_create_sensor_readings.up.sql
-```
-
 ### reading the log
 
 `GET /sensors/logs` returns one page of the log, newest first. Every row also carries
@@ -78,3 +73,21 @@ does not exist.
 
 `DELETE /sensors/logs` with a JSON body of `{"ids": [1, 2, 3]}` (ids from the logged rows)
 or `{"all": true}`. The response says how many rows were deleted.
+
+## migrations
+
+The app applies pending migrations from `migration/` on startup (they are embedded in
+the binary, so the Docker image and deploy need nothing extra). Applied versions are
+tracked in `schema_migrations`; if a migration fails the app exits and the deploy health
+check fails.
+
+To add one, create the next pair, e.g. `migration/000002_add_device_id.up.sql` and
+`migration/000002_add_device_id.down.sql`.
+
+If a migration fails halfway, the version is marked dirty and the app refuses to start.
+Fix the schema by hand, then mark the version as applied with the
+[migrate CLI](https://github.com/golang-migrate/migrate/tree/master/cmd/migrate):
+
+```
+migrate -path migration -database "pgx5://user:pass@host:5432/dbname" force <version>
+```
