@@ -13,7 +13,6 @@ FROM alpine:3.20
 WORKDIR /app
 
 COPY --from=builder /app/envi-monitor .
-COPY --from=builder /app/.env .
 
 RUN apk add --no-cache tzdata
 

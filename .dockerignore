@@ -1,0 +1,9 @@
+# secrets are given to the container at run time (--env-file), never built in
+.env
+.env.*
+
+.git
+.github
+*.md
+
+# migration/ must stay: its SQL is embedded into the binary at build time

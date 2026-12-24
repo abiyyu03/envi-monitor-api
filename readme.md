@@ -11,6 +11,15 @@ go mod tidy
 go run app/main.go
 ```
 
+## configuration
+
+Settings are environment variables (see `.env.example`). For local development put
+them in `.env`; variables already set in the environment take precedence.
+
+The Docker image does not contain `.env`. Pass the settings when the container starts,
+e.g. `docker run --env-file /etc/envi-monitor/.env ...` (in the deploy workflow this
+goes into the `DOCKER_RUN_OPTS` secret). Docker reads that file literally: no quotes
+around values, no `export`, comments only on their own lines.
 ## sensor health
 
 `GET /sensors` returns the latest reading plus its health. A value is `null` when that
