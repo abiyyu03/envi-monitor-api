@@ -41,6 +41,7 @@ func main() {
 		mqttIb.Sensor.SubSensorStatus()
 
 		go svc.Sensor.MonitorHealth(context.Background())
+		go svc.Sensor.RunReadingLog(context.Background())
 
 		logger.Info("http server starting", "addr", ":8080")
 		return app.Listen(":8080")

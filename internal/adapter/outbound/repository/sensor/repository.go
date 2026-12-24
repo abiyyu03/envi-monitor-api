@@ -3,7 +3,7 @@ package sensor
 import "go-projects/envi-monitor/pkg"
 
 type Repository interface {
-	IStoreSensorData
+	IInsertReading
 }
 
 type sensor struct {

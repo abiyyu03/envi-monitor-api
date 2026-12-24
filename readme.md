@@ -38,3 +38,17 @@ Status changes are also logged within a second (`sensor is not healthy` / `senso
 - Keep the MQTT keep-alive short (e.g. 5–10 s): the broker sends the Last Will about 1.5× keep-alive after the device goes silent.
 
 Without the Last Will, outages are still detected through the timeout, just more slowly.
+
+## reading log
+
+Readings are also logged to Postgres table `sensor_readings`, one row per
+`SENSOR_LOG_INTERVAL` (default `30s`) with the mean of the valid readings in that
+window, how many messages arrived (`samples`), and any faults. No row means the device
+sent nothing in that window. Only raw values are stored; derived values are computed
+when read.
+
+Create the table before starting the app:
+
+```
+psql -f migration/000001_create_sensor_readings.up.sql
+```
