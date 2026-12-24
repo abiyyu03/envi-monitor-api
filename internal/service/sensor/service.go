@@ -12,6 +12,8 @@ type SensorService interface {
 	IGetSensorData
 	IStoreSensorData
 	ISensorHealth
+	IReadingLog
+	ISensorLogs
 }
 
 type service struct {
@@ -19,16 +21,21 @@ type service struct {
 	cache          *pkg.Redis
 	repository     *pkg.SQL
 	offlineTimeout time.Duration
+	logInterval    time.Duration
+	window         *readingWindow
 }
 
 func New(
 	outbound outbound.Outbound,
 	pkg pkg.Package,
 ) SensorService {
+	cfg := config.LoadSensorConfig()
 	return &service{
 		Outbound:       outbound,
 		cache:          pkg.Cache,
 		repository:     pkg.DB,
-		offlineTimeout: config.LoadSensorConfig().OfflineTimeout,
+		offlineTimeout: cfg.OfflineTimeout,
+		logInterval:    cfg.LogInterval,
+		window:         &readingWindow{},
 	}
 }

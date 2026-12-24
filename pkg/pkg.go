@@ -24,6 +24,11 @@ func NewPackage() (Package, error) {
 		return Package{}, err
 	}
 
+	// before anything can read or write a table that does not exist yet
+	if err := Migrate(postgresCfg); err != nil {
+		return Package{}, err
+	}
+
 	cache, err := NewRedis(redisCfg)
 	if err != nil {
 		return Package{}, err
