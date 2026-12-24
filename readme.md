@@ -52,3 +52,29 @@ Create the table before starting the app:
 ```
 psql -f migration/000001_create_sensor_readings.up.sql
 ```
+
+### reading the log
+
+`GET /sensors/logs` returns one page of the log, newest first. Every row also carries
+`dew_point` and `absolute_humidity` computed from its averages.
+
+| parameter | default | meaning |
+|---|---|---|
+| `from`, `to` | last 24h | RFC3339 range, `from` inclusive, `to` exclusive |
+| `interval` | none | `5m`, `1h`, `1d`, ...: average into buckets (aligned to `DB_TIMEZONE`); omit for the logged rows, which carry an `id` |
+| `has_fault` | | `true` only rows with a fault, `false` only rows without |
+| `temperature_min`, `temperature_max`, `humidity_min`, `humidity_max` | | value filters, applied to rows before averaging |
+| `sort` | `recorded_at` | `recorded_at`, `temperature`, `humidity`, `air_quality_ppm`, `samples` |
+| `order` | `desc` | `asc` or `desc` |
+| `page`, `page_size` | `1`, `50` | `page_size` at most 500 |
+
+The response has `logs` and `pagination` (`page`, `page_size`, `total_items`, `total_pages`).
+For a chart, use `interval` so the whole range fits in one page (24h at `5m` is 288 rows).
+
+`GET /sensors/logs/:id` returns one logged row in the same shape, or 404 when the id
+does not exist.
+
+### clearing the log
+
+`DELETE /sensors/logs` with a JSON body of `{"ids": [1, 2, 3]}` (ids from the logged rows)
+or `{"all": true}`. The response says how many rows were deleted.

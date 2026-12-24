@@ -13,6 +13,7 @@ type SensorService interface {
 	IStoreSensorData
 	ISensorHealth
 	IReadingLog
+	ISensorLogs
 }
 
 type service struct {

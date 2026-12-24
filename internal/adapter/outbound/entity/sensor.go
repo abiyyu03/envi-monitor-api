@@ -30,3 +30,12 @@ type SensorHealth struct {
 	Connection   string
 	ConnectionAt time.Time
 }
+
+// SensorReadingFilter selects logged rows; nil fields are not filtered on.
+// From is inclusive, To exclusive.
+type SensorReadingFilter struct {
+	From, To                       time.Time
+	HasFault                       *bool
+	TemperatureMin, TemperatureMax *float64
+	HumidityMin, HumidityMax       *float64
+}
